@@ -1,16 +1,25 @@
 ---
-layout: archive
-title: "Publications"
+layout: page
 permalink: /publications/
-author_profile: true
+title: publications
+description: preprints and publications in reversed chronological order.
+redirect_from:
+  - /publication/2020-04-01-deep-learning-for-squamous-cell-carcinoma
+  - /publication/2025-01-22-flatnav-paper
+  - /publication/2025-02-18-sdbench-paper
+  - /publication/2025-12-13-vector-retrieval-stability-paper
+nav: true
+nav_order: 2
 ---
 
-{% if author.googlescholar %}
-  You can also find my articles on <u><a href="{{author.googlescholar}}">my Google Scholar profile</a>.</u>
-{% endif %}
+<!-- _pages/publications.md -->
 
-{% include base_path %}
+<!-- Bibsearch Feature -->
 
-{% for post in site.publications reversed %}
-  {% include archive-single.html %}
-{% endfor %}
+{% include bib_search.liquid %}
+
+<div class="publications">
+
+{% bibliography %}
+
+</div>
