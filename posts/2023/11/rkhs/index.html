@@ -1,0 +1,126 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Reproducing Kernel Hilbert Spaces | Blaise Munyampirwa </title> <meta name="author" content="Blaise Munyampirwa"> <meta name="description" content="What reproducing kernel Hilbert spaces are, and the properties that make them useful in statistical machine learning."> <meta name="keywords" content="machine learning, information retrieval, vector search, machine learning systems"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://blaisemuhirwa.github.io/posts/2023/11/rkhs/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Blaise</span> Munyampirwa </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/talks/">talks </a> </li> <li class="nav-item "> <a class="nav-link" href="/reading/">reading </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Reproducing Kernel Hilbert Spaces</h1> <p class="post-meta"> Created on November 13, 2023 </p> <p class="post-tags"> <i class="fa-solid fa-calendar fa-sm"></i> 2023   ·   <i class="fa-solid fa-hashtag fa-sm"></i> machine-learning   <i class="fa-solid fa-hashtag fa-sm"></i> functional-analysis </p> </header> <article class="post-content"> <div id="markdown-content"> <p>In this blog post we will examine what Reproducing Kernel Hilbert Spaces (RKHS) are and the important properties that make them useful in statistical machine learning and functional analysis. Without loss of generality, we will take the general metric space $(\mathcal{X}, d)$ to be the standard Euclidean metric space $(\mathbb{R}^n, d)$.</p> <h2 id="what-is-a-rkhs">What is a RKHS?</h2> <p>A Reproducing Kernel Hilbert Space $\mathcal{H}$ is a Hilbert space of real-valued functions on $\mathcal{X}$ such that $\forall x \in \mathcal{X}$, the evaluation functional</p> \[L_x: \mathcal{H} \to \mathbb{R}\] <p>is bounded. That is,</p> \[\forall x \in \mathcal{X}, \exists M \in \mathbb{R} \text{ s.t. } ||L_x(f)|| = ||f(x)|| \leq M ||f||_{\mathcal{H}} \text{ for all } f \in \mathcal{H}\] <p>This is a slightly more abstract way of thinking about the RKHS, but there is also an alternative viewpoint that constructs a Hilbert space directly from a given kernel such that this space has the desired properties.</p> <p>$\textbf{Definition 1: A Hilbert Space}$, simply defined, is a complete <a href="https://en.wikipedia.org/wiki/Inner_product_space" style="text-decoration:none;color:CornflowerBlue" rel="external nofollow noopener" target="_blank">inner product space </a>. Common examples include the space $\mathbb{R}^n, \mathbb{C}^n$, and $L^2[0,1]$, the space consisting of functions</p> \[f: [0,1] \to \mathbb{R}\] <p>that are Lebesgue-integrable and that satisfy the property that</p> \[||f||^2_{\mathcal{H}} = \int_{0}^{1} f^2(x)dx &lt; \infty\] <p>It is not difficult to show that $L^2[0,1]$ is indeed a Hilbert space (assuming knowledge of Lebesgue integration) although it fails to be a RKHS. Let’s first see that it is indeed a valid Hilbert space.</p> <p>$\textit{Proof}:$ We need to show that the space $L^2[0,1]$ satisfied the following conditions:</p> <ul> <li>Every cauchy sequence in $L^2[0,1]$ is convergent</li> <li>$L^2[0,1]$ is an inner-product space.</li> </ul> <p>For $f, g \in L^2[0,1]$, we define</p> \[\langle f, g \rangle_{L^2[0,1]} = \int_{0}^{1} f(x)g(x)dx\] <p>Clearly, $\langle .,. \rangle_{L^2[0,1]}$ is symmetric. We also notice that</p> \[\langle f, f \rangle_{L^2[0,1]} = \int_{0}^{1} f^2(x)dx = ||f||^2_{L^2[0,1]} \geq 0\] <p>Lastly, we also have that $\forall \alpha, \beta \in \mathbb{R}$ and $f, g, h \in L^2[0,1]$,</p> \[\begin{align*} \langle \alpha f + \beta g, h \rangle_{L^2[0,1]} &amp;= \int_{0}^{1} \left[ \alpha f(x) + \beta g(x) \right] h(x) dx\\ &amp;= \alpha \int_{0}^{1} f(x) h(x) dx + \beta \int_{0}^{1} g(x)h(x) dx \\ &amp;= \alpha \langle f, h \rangle_{L^2[0,1]} + \beta \langle g, h \rangle_{L^2[0,1]} \end{align*}\] <p>This shows that $L^2[0,1]$ is indeed an inner-product space. Now let $\left( f_n\right)_{n=1}^{\infty}$ be a Cauchy sequence in $L^2[0,1]$. This means that, in the function space norm,</p> \[\lim_{n \to \infty} ||f_n - f||^2 = \lim_{n\to\infty}\left( \int_{0}^{1} (f_n - f)^2\right) = 0\] <p>for some $f \in L^2[0,1]$. Instead of proving this directly, we indireclty show that this space is isomorphic to $l^2(\mathbb{N})$, the space of all square summable sequences, which is known to be complete.</p> <p>Let $(\phi_j)_{j=1}^{\infty}$ be an orthonormal basis for $L^2[0,1]$. That is, the basis satisfies the property that</p> \[||\phi_j||_{L^2[0,1]} = 1 \forall j \in \mathbb{N} \text{ and } \langle \phi_i, \phi_j \rangle = 0 \text{ for all } i \neq j\] <p>Every $f \in L^2[0,1]$ can be represented as $f = \sum a_j\phi_j$ for some coefficients $(a_j)_{j}^{\infty}$ with $a_j = \langle f, \phi_j\rangle$. By Parseval’s theorem <a href="https://www.cambridge.org/core/books/highdimensional-statistics/8A91ECEEC38F46DAB53E9FF8757C7A4E" style="text-decoration:none;color:CornflowerBlue" rel="external nofollow noopener" target="_blank">(Wainwright, 2019) </a>,</p> \[|| f||^2_{L^2[0,1]} = \sum_{j=1}^{\infty}a_j^2\] <p>which shows that $f \in L^2[0,1] \iff (a_j)_{j=1}^{\infty} \in l^2(\mathbb{N})$. It is due to this isomorphism that we can conclude that $L^2[0,1]$ is also complete.</p> <h2 id="how-large-is-the-class-of-rkhss">How large is the class of RKHS’s?</h2> <p><a href="https://www.cambridge.org/core/books/highdimensional-statistics/8A91ECEEC38F46DAB53E9FF8757C7A4E" style="text-decoration:none;color:CornflowerBlue" rel="external nofollow noopener" target="_blank">Wainwright, 2019 </a> demonstrates two viewpoints through which we can think about RKHS’s. One, and slightly more intuitive way, is to start with any positive semi-definite (PSD) kernel $k: \mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}$ and construct a Hilbert space of functions that satisifes the property that for all $x \in \mathbb{R}^n$ and $\forall f \in L^2[0,1]$</p> \[f(x) = \langle f, k(.,x) \rangle_{L^2[0,1]}\] <p>This is known as the kernel reproducing property alluding to the fact that the kernel $k$ completely determines the space and function evaluations reduce to inner product computations. Instead of constructing a RKHS from a kernel, we will characterize this class of functions in terms of evaluation functionals. Perhaps this is not intuitive, but in my opinion, it provides a richer mathematical understanding.</p> <p>In $(1)$ and $(2)$ we defined an RKHS as any Hilbert space in which the evaluation functionals (linear operators on the Hilbert space that perform the transformattion $f \to f(x)$ for any $x \in \mathbb{R}^n$) are bounded. In fact, as Wainwright shows, given any Hilbert space, we can exhibit a PSD kernel with the kernel reproducing property. State formally,</p> <p>$\textbf{Theorem 1:}$ Let $\mathcal{H}$ be a Hilbert space in which all evaluation functionals are bounded. Then, there exists a unique PSD kernel $k$ that satisfies the kernel reproducing property.</p> <p>Proof of this theorem can be found in <a href="https://www.cambridge.org/core/books/highdimensional-statistics/8A91ECEEC38F46DAB53E9FF8757C7A4E" style="text-decoration:none;color:CornflowerBlue" rel="external nofollow noopener" target="_blank">Wainwright, 2019 </a>. The basic idea here is to use the Riesz representation theorem, which guarantees that for any bounded linear functional $L$ on $\mathcal{H}$, there is a unique $g \in \mathcal{H}$ such that $L(f) = \langle g, f\rangle_{\mathcal{H}}$ for any function $f$.</p> <p>For any bounded linear functional $L_x$, we can pick a unique representer $\phi_x$ from $\mathcal{H}$. This allows us to construct a kernel $k: \mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}$ by</p> \[k(x,z) = \langle \phi_x, \phi_z \rangle_{\mathcal{H}}\] <p>Witht this construction, it is trivial to show that $k$ satisfies the reproducing property. Uniqueness of $k$ follows from the uniqueness of the representer functions $\phi_x$ for all $x \in \mathbb{R}^n$.</p> <p>A simple example here is the linear PSD kernel on $\mathbb{R}^d$ given by $k(x,y)= \langle x, y \rangle$. The associated RKHS consists of functions of the form</p> \[y \to \sum_{j=1}^{n} \alpha_i \langle y, x_i \rangle = \left\langle y, \sum_{j=1}^{n} \alpha_i x_i\right\rangle\] <p>Note that these functions are linear so that the underlying RKHS corresponds to the class of all linear maps.</p> <p>$\textbf{NOTE}:$ One can easily verify that the space of square integrable functions $L^2[0,1]$ that we saw earlier fails to be a RKHS.</p> <h2 id="why-care-about-rkhss">Why care about RKHS’s?</h2> <p>RKHS’s were all the rage when the classic Support Vector Machine (SVM) classifier was still popular. Although it’s easy to dismiss this kind of theoretical understanding as outdated in the broader ML community, I find it helpful to understand why stuff works, and there is hardly a better way than to dig into the math however mainstream it might or might not be.</p> <p>The kernel reproducing property allows us to understand the kernel as a feature map from $\mathbb{R}^n$ to the Hilbert space itself $\mathcal{H}$. Note that inner products in the embedding space reduce to kernel function evaluations since we have that</p> \[\langle k(.,x), k(.,y) \rangle_{\mathcal{H}} = k(x,y)\] <p>This might not strike you as important, but it turns out to be very powerful. Oftentimes, the embedding space is excruciatingly high-dimensional so that computing inner products in prohibitive. The kernel function evaluation allows us to compute these inner products very efficiently without having to move into the high dimensional space. This is what has come to be known as the kernel trick.</p> <h2 id="references">References</h2> <p>[1] Wainwright MJ. High-Dimensional Statistics: A Non-Asymptotic Viewpoint. Cambridge: Cambridge University Press; 2019. doi:10.1017/9781108627771</p> </div> </article> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Blaise Munyampirwa. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "nav-publications",
+          title: "publications",
+          description: "preprints and publications in reversed chronological order.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-talks",
+          title: "talks",
+          description: "talks and presentations.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/talks/";
+          },
+        },{id: "nav-reading",
+          title: "reading",
+          description: "some of my favorite books across mathematics, computer science, and systems.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/reading/";
+          },
+        },{id: "post-reproducing-kernel-hilbert-spaces",
+        
+          title: "Reproducing Kernel Hilbert Spaces",
+        
+        description: "What reproducing kernel Hilbert spaces are, and the properties that make them useful in statistical machine learning.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/posts/2023/11/rkhs/";
+          
+        },
+      },{id: "news-gave-a-talk-optimizing-hnsw-in-the-age-of-vector-databases-talks-at-amazon-search-in-palo-alto",
+          title: 'Gave a talk, [Optimizing HNSW in the age of vector databases](/talks/), at Amazon...',
+          description: "",
+          section: "News",},{id: "news-new-preprint-breaking-the-curse-of-dimensionality-on-the-stability-of-modern-vector-retrieval-https-arxiv-org-abs-2512-12458",
+          title: 'New preprint: [Breaking the Curse of Dimensionality: On the Stability of Modern Vector...',
+          description: "",
+          section: "News",},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%62%6C%61%69%73%65%6D%75%6E%79%61%6D%70%69%72%77%61@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/BlaiseMuhirwa", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/blaise-munyampirwa-2a1673143", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
